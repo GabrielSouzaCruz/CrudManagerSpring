@@ -1,0 +1,18 @@
+<th:block th:fragment="navbar">
+	<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+		<a class="navbar-brand" href="/">CrudManager</a>
+		<div class="collapse navbar-collapse">
+			<ul class="navbar-nav mr-auto">
+				<li class="nav-item">
+					<a class="nav-link" th:href="@{/users}">Usuários</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" th:href="@{/technicians}">Técnicos</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" th:href="@{/tickets}">Chamados</a>
+				</li>
+			</ul>
+		</div>
+	</nav>
+</th:block>

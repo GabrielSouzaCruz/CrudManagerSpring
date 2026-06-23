@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<div th:replace="cabecalho :: head"></div>
+	<title>Crud Manager - Chamado</title>
+</head>
+
+	<body>
+	<div th:include="navbar :: navbar"></div>
+	<div class="container my-2">
+		<h2>Chamado</h2>
+		<form th:action="@{/tickets/save}" 
+			  method="POST"
+			  th:object="${ticket}">
+			<input type="hidden" id="id" th:field="*{id}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('title')}"
+			      th:errors="*{title}">
+			</span>
+			<input type="text" placeholder="Título" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{title}"> 
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('description')}"
+			      th:errors="*{description}">
+			</span>
+			<textarea placeholder="Descrição" 
+			          class="form-control mb-4 col-4"
+			          th:field="*{description}">
+			</textarea>
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('status')}"
+			      th:errors="*{status}">
+			</span>
+			<select class="form-control mb-4 col-4"
+			        th:field="*{status}">
+				<option value="">Selecione o status</option>
+				<option value="Aberto">Aberto</option>
+				<option value="Em Atendimento">Em Atendimento</option>
+				<option value="Resolvido">Resolvido</option>
+			</select>
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('urgency')}"
+			      th:errors="*{urgency}">
+			</span>
+			<select class="form-control mb-4 col-4"
+			        th:field="*{urgency}">
+				<option value="">Selecione a urgência</option>
+				<option value="Baixa">Baixa</option>
+				<option value="Média">Média</option>
+				<option value="Alta">Alta</option>
+			</select>
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('user')}"
+			      th:errors="*{user}">
+			</span>
+			<select class="form-control mb-4 col-4"
+			        th:field="*{user}">
+				<option value="">Selecione o usuário</option>
+				<option th:each="u : ${users}"
+				        th:value="${u.id}"
+				        th:text="${u.name}">
+				</option>
+			</select>
+
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('technician')}"
+			      th:errors="*{technician}">
+			</span>
+			<select class="form-control mb-4 col-4"
+			        th:field="*{technician}">
+				<option value="">Selecione o técnico</option>
+				<option th:each="tech : ${technicians}"
+				        th:value="${tech.id}"
+				        th:text="${tech.name}">
+				</option>
+			</select>
+			
+			<button type="submit" class="btn btn-info col-2">Salvar</button>
+		</form>
+		<hr>
+		<a th:href="@{/tickets}">Chamados</a>
+	</div>
+</body>
+</html>

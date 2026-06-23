@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+	<head>
+		<div th:replace="cabecalho :: head"></div>
+		
+		<title>Crud Manager - Técnicos</title>
+	</head>
+	<body>
+		<div th:include="navbar :: navbar"></div>
+		<div class="container my-2">
+			<h1>Técnicos</h1>
+			<div>				
+				<a class="btn btn-primary btn-sm mb-3 float-right"
+				   th:href="@{/technicians/form}">
+		   			Adicionar Técnico
+        		</a>
+			</div>
+			<table class="table table-striped table-responsive-md">
+				<thead>
+					<tr>
+						<th>Nome</th>
+						<th>Email</th>
+						<th>Especialidade</th>
+						<th>Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="technician : ${technicians}">
+						<td th:text="${technician.name}"></td>
+						<td th:text="${technician.email}"></td>
+						<td th:text="${technician.specialty}"></td>
+						<td>
+							<a class="btn btn-primary"
+							   th:href="@{/technicians/{id}(id=${technician.id})}">
+								Alterar
+							</a>
+							
+							<a class="btn btn-danger"
+							   th:href="@{/technicians/delete/{id}(id=${technician.id})}">
+								Excluir
+							</a>			
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</body>
+</html>

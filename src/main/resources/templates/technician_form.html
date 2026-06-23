@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<div th:replace="cabecalho :: head"></div>
+	<title>Crud Manager - Técnico</title>
+</head>
+
+	<body>
+	<div th:include="navbar :: navbar"></div>
+	<div class="container my-2">
+		<h2>Técnico</h2>
+		<form th:action="@{/technicians/save}" 
+			  method="POST"
+			  th:object="${technician}">
+			<input type="hidden" id="id" th:field="*{id}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('name')}"
+			      th:errors="*{name}">
+			</span>
+			<input type="text" placeholder="Nome" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{name}"> 
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('email')}"
+			      th:errors="*{email}">
+			</span>
+			<input type="text" placeholder="Email" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{email}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('specialty')}"
+			      th:errors="*{specialty}">
+			</span>
+			<input type="text" placeholder="Especialidade" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{specialty}">
+			
+			<button type="submit" class="btn btn-info col-2">Salvar</button>
+		</form>
+		<hr>
+		<a th:href="@{/technicians}">Técnicos</a>
+	</div>
+</body>
+</html>
