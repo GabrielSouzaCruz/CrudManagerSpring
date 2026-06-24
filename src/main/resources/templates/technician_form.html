@@ -40,10 +40,14 @@
 			       class="form-control mb-4 col-4"
 			       th:field="*{specialty}">
 			
-			<button type="submit" class="btn btn-info col-2">Salvar</button>
+			<button type="submit" class="btn btn-info col-2">
+				<i class="fas fa-save"></i> Salvar
+			</button>
 		</form>
 		<hr>
-		<a th:href="@{/technicians}">Técnicos</a>
+		<a class="btn btn-secondary" th:href="@{/technicians}">
+			<i class="fas fa-arrow-left"></i> Técnicos
+		</a>
 	</div>
 </body>
 </html>

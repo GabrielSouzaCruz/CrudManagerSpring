@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+	<head>
+		<div th:replace="cabecalho :: head"></div>
+		<title>Crud Manager - Home</title>
+	</head>
+	<body>
+		<div class="container">
+			<div class="jumbotron mt-4 bg-dark text-white">
+				<h1 class="display-4"><i class="fas fa-ticket-alt"></i> CrudManager</h1>
+				<p class="lead">Sistema de gerenciamento de chamados de suporte técnico.</p>
+				<hr class="my-4 border-light">
+				<p>Gerencie usuários, técnicos e chamados de forma simples e eficiente.</p>
+			</div>
+			<div class="row">
+				<div class="col-md-4 mb-4">
+					<div class="card bg-dark text-white h-100">
+						<div class="card-body text-center">
+							<i class="fas fa-users fa-4x mb-3"></i>
+							<h5 class="card-title">Usuários</h5>
+							<p class="card-text">Cadastro e gerenciamento de usuários do sistema.</p>
+							<a th:href="@{/users}" class="btn btn-outline-light">
+								<i class="fas fa-arrow-right"></i> Acessar
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 mb-4">
+					<div class="card bg-dark text-white h-100">
+						<div class="card-body text-center">
+							<i class="fas fa-tools fa-4x mb-3"></i>
+							<h5 class="card-title">Técnicos</h5>
+							<p class="card-text">Cadastro e gerenciamento de técnicos de suporte.</p>
+							<a th:href="@{/technicians}" class="btn btn-outline-light">
+								<i class="fas fa-arrow-right"></i> Acessar
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4 mb-4">
+					<div class="card bg-dark text-white h-100">
+						<div class="card-body text-center">
+							<i class="fas fa-clipboard-list fa-4x mb-3"></i>
+							<h5 class="card-title">Chamados</h5>
+							<p class="card-text">Abertura e acompanhamento de chamados técnicos.</p>
+							<a th:href="@{/tickets}" class="btn btn-outline-light">
+								<i class="fas fa-arrow-right"></i> Acessar
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

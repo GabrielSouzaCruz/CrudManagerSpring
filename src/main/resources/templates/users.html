@@ -3,49 +3,122 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 	<head>
 		<div th:replace="cabecalho :: head"></div>
-		
 		<title>Crud Manager - Usuários</title>
 	</head>
 	<body>
 		<div th:include="navbar :: navbar"></div>
-		<div class="container my-2">
-			<h1>Usuários</h1>
-			<div>				
-				<a class="btn btn-primary btn-sm mb-3 float-right"
-				   th:href="@{/users/form}">
-		   			Adicionar Usuário
-        		</a>
+		<div th:include="toast :: toast"></div>
+		<div th:include="modal :: deleteModal"></div>
+		<div th:include="blockModal :: blockModal"></div>
+		<div class="container-fluid">
+			<div id="top" class="row">
+				<div class="col-md-3">
+					<h3><i class="fas fa-users"></i> Usuários</h3>
+				</div>
+				<div class="col-md-6">
+					<form th:action="@{/users}" method="GET" class="input-group h2">
+						<input type="text" class="form-control" name="search" id="search"
+						       placeholder="Buscar usuários..." th:value="${search}">
+						<div class="input-group-append">
+							<button class="btn btn-danger" type="submit">
+								<i class="fas fa-search"></i>
+							</button>
+						</div>
+					</form>
+				</div>
+				<div class="col-md-3">
+					<a class="btn btn-danger pull-right h2" th:href="@{/users/form}">
+						<i class="fas fa-plus"></i> Adicionar
+					</a>
+				</div>
 			</div>
-			<table class="table table-striped table-responsive-md">
-				<thead>
-					<tr>
-						<th>Nome</th>
-						<th>Email</th>
-						<th>Gênero</th>
-						<th>Endereço</th>
-						<th>Ações</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="user : ${usuarios}">
-						<td th:text="${user.name}"></td>
-						<td th:text="${user.email}"></td>
-						<td th:text="${user.gender}"></td>
-						<td th:text="${user.address.place + ', nº: ' + user.address.number + ', CEP: ' + user.address.zipCode}"></td>
-						<td>
-							<a class="btn btn-primary"
-							   th:href="@{/users/{id}(id=${user.id})}">
-								Alterar
+			<hr>
+			<div id="list" class="row">
+				<div class="table-responsive col-md-12">
+					<table class="table table-striped table-hover">
+						<thead>
+							<tr>
+								<th>Nome</th>
+								<th>Email</th>
+								<th>Gênero</th>
+								<th>Endereço</th>
+								<th>Ações</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="user : ${usuarios}">
+								<td th:text="${user.name}"></td>
+								<td th:text="${user.email}"></td>
+								<td th:text="${user.gender}"></td>
+								<td th:text="${user.address.place + ', n: ' + user.address.number}"></td>
+								<td class="actions">
+									<a class="btn btn-info btn-sm"
+									   th:href="@{/users/{id}(id=${user.id})}"
+									   title="Alterar">
+										<i class="fas fa-edit"></i>
+									</a>
+									<a class="btn btn-danger btn-sm delete-btn"
+									   href="#"
+									   th:attr="data-target-name=${user.name}, data-target-id=${user.id}, data-delete-url=@{/users/delete/{id}(id=${user.id})}"
+									   title="Excluir">
+										<i class="fas fa-trash-alt"></i>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<!-- Paginação -->
+			<div id="bottom" class="row" th:if="${usuarios.totalPages > 0}">
+				<div class="col-md-12">
+					<ul class="pagination">
+						<li th:classappend="${usuarios.first} ? disabled">
+							<a th:href="@{/users(search=${search}, page=0, size=${usuarios.size})}">
+								<i class="fas fa-angle-double-left"></i>
 							</a>
-							
-							<a class="btn btn-danger"
-							   th:href="@{/users/delete/{id}(id=${user.id})}">
-								Excluir
-							</a>			
-						</td>
-					</tr>
-				</tbody>
-			</table>
+						</li>
+						<li th:classappend="${usuarios.first} ? disabled">
+							<a th:href="@{/users(search=${search}, page=${usuarios.number - 1}, size=${usuarios.size})}">
+								<i class="fas fa-angle-left"></i>
+							</a>
+						</li>
+						<li th:each="i : ${#numbers.sequence(0, usuarios.totalPages - 1)}"
+						    th:classappend="${i == usuarios.number} ? active">
+							<a th:href="@{/users(search=${search}, page=${i}, size=${usuarios.size})}"
+							   th:text="${i + 1}">1</a>
+						</li>
+						<li th:classappend="${usuarios.last} ? disabled">
+							<a th:href="@{/users(search=${search}, page=${usuarios.number + 1}, size=${usuarios.size})}">
+								<i class="fas fa-angle-right"></i>
+							</a>
+						</li>
+						<li th:classappend="${usuarios.last} ? disabled">
+							<a th:href="@{/users(search=${search}, page=${usuarios.totalPages - 1}, size=${usuarios.size})}">
+								<i class="fas fa-angle-double-right"></i>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
 		</div>
+		<script>
+			$(document).ready(function() {
+				$(".delete-btn").click(function(e) {
+					e.preventDefault();
+					var name = $(this).data("target-name");
+					var url = $(this).data("delete-url");
+					$("#deleteTarget").text(name);
+					$("#deleteForm").attr("action", url);
+					$("#deleteModal").modal("show");
+				});
+			});
+		</script>
+		<script th:if="${blocked}" th:inline="javascript">
+			$(document).ready(function() {
+				$("#blockMessage").text([[${blockMessage}]]);
+				$("#blockModal").modal("show");
+			});
+		</script>
 	</body>
 </html>

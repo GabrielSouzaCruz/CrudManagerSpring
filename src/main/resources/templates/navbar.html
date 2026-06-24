@@ -1,16 +1,43 @@
 <th:block th:fragment="navbar">
 	<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-		<a class="navbar-brand" href="/">CrudManager</a>
-		<div class="collapse navbar-collapse">
+		<a class="navbar-brand" href="/">
+			<i class="fas fa-ticket-alt"></i> CrudManager
+		</a>
+		<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="navbarNav">
 			<ul class="navbar-nav mr-auto">
 				<li class="nav-item">
-					<a class="nav-link" th:href="@{/users}">Usuários</a>
+					<a class="nav-link" th:href="@{/users}"><i class="fas fa-users"></i> Usuários</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" th:href="@{/technicians}">Técnicos</a>
+					<a class="nav-link" th:href="@{/technicians}"><i class="fas fa-tools"></i> Técnicos</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" th:href="@{/tickets}">Chamados</a>
+					<a class="nav-link" th:href="@{/tickets}"><i class="fas fa-clipboard-list"></i> Chamados</a>
+				</li>
+			</ul>
+			<ul class="navbar-nav">
+				<li class="nav-item dropdown">
+					<a class="nav-link dropdown-toggle" href="#" id="profileDropdown" data-toggle="dropdown">
+						<i class="fas fa-user-circle"></i>
+						<span sec:authentication="name">Usuário</span>
+					</a>
+					<div class="dropdown-menu dropdown-menu-right">
+						<div class="dropdown-item-text">
+							<small class="text-muted">
+								<i class="fas fa-envelope"></i>
+								<span sec:authentication="name">email@exemplo.com</span>
+							</small>
+						</div>
+						<div class="dropdown-divider"></div>
+						<form th:action="@{/logout}" method="POST" class="dropdown-item p-0 m-0">
+							<button type="submit" class="dropdown-item">
+								<i class="fas fa-sign-out-alt"></i> Sair
+							</button>
+						</form>
+					</div>
 				</li>
 			</ul>
 		</div>

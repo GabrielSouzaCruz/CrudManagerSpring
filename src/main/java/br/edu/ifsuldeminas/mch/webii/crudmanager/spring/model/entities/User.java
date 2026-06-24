@@ -2,6 +2,7 @@ package br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities;
 
 import org.hibernate.validator.constraints.Length;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,7 +11,6 @@ import jakarta.persistence.OneToOne;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @Entity(name="usuarios")
 public class User {
@@ -28,18 +28,20 @@ public class User {
 	
 	@NotBlank(message="O email do usuário não pode ser vazio.")
 	@Email(message = "Endereço de email inválido.")
+	@Column(unique = true)
 	private String email;
 
-	@NotBlank(message="A senha do usuário não pode ser vazia.")
 	private String password;
 
 	@OneToOne(optional = false)
 	@Valid
 	private Address address;
 	
-	public User() {}
+	public User() {
+		this.address = new Address();
+	}
 	
-	User(Integer id){
+	public User(Integer id){
 		this.id = id;
 		setName("");
 		setGender("");

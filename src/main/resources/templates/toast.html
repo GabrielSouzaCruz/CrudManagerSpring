@@ -1,0 +1,16 @@
+<th:block th:fragment="toast">
+	<div th:if="${message}" class="alert bg-dark text-white alert-dismissible fade show mt-2" role="alert" id="liveToast">
+		<i th:classappend="${alertType == 'success'} ? 'fas fa-check-circle text-success' : 'fas fa-exclamation-circle text-danger'"></i>
+		<span th:text="${message}">mensagem</span>
+		<button type="button" class="close text-white" data-dismiss="alert">
+			<span>&times;</span>
+		</button>
+	</div>
+	<script>
+		$(document).ready(function() {
+			setTimeout(function() {
+				$("#liveToast").alert('close');
+			}, 4000);
+		});
+	</script>
+</th:block>

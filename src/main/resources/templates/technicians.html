@@ -3,47 +3,119 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 	<head>
 		<div th:replace="cabecalho :: head"></div>
-		
 		<title>Crud Manager - Técnicos</title>
 	</head>
 	<body>
 		<div th:include="navbar :: navbar"></div>
-		<div class="container my-2">
-			<h1>Técnicos</h1>
-			<div>				
-				<a class="btn btn-primary btn-sm mb-3 float-right"
-				   th:href="@{/technicians/form}">
-		   			Adicionar Técnico
-        		</a>
+		<div th:include="toast :: toast"></div>
+		<div th:include="modal :: deleteModal"></div>
+		<div th:include="blockModal :: blockModal"></div>
+		<div class="container-fluid">
+			<div id="top" class="row">
+				<div class="col-md-3">
+					<h3><i class="fas fa-tools"></i> Técnicos</h3>
+				</div>
+				<div class="col-md-6">
+					<form th:action="@{/technicians}" method="GET" class="input-group h2">
+						<input type="text" class="form-control" name="search" id="search"
+						       placeholder="Buscar técnicos..." th:value="${search}">
+						<div class="input-group-append">
+							<button class="btn btn-danger" type="submit">
+								<i class="fas fa-search"></i>
+							</button>
+						</div>
+					</form>
+				</div>
+				<div class="col-md-3">
+					<a class="btn btn-danger pull-right h2" th:href="@{/technicians/form}">
+						<i class="fas fa-plus"></i> Adicionar
+					</a>
+				</div>
 			</div>
-			<table class="table table-striped table-responsive-md">
-				<thead>
-					<tr>
-						<th>Nome</th>
-						<th>Email</th>
-						<th>Especialidade</th>
-						<th>Ações</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="technician : ${technicians}">
-						<td th:text="${technician.name}"></td>
-						<td th:text="${technician.email}"></td>
-						<td th:text="${technician.specialty}"></td>
-						<td>
-							<a class="btn btn-primary"
-							   th:href="@{/technicians/{id}(id=${technician.id})}">
-								Alterar
+			<hr>
+			<div id="list" class="row">
+				<div class="table-responsive col-md-12">
+					<table class="table table-striped table-hover">
+						<thead>
+							<tr>
+								<th>Nome</th>
+								<th>Email</th>
+								<th>Especialidade</th>
+								<th>Ações</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="technician : ${technicians}">
+								<td th:text="${technician.name}"></td>
+								<td th:text="${technician.email}"></td>
+								<td th:text="${technician.specialty}"></td>
+								<td class="actions">
+									<a class="btn btn-info btn-sm"
+									   th:href="@{/technicians/{id}(id=${technician.id})}"
+									   title="Alterar">
+										<i class="fas fa-edit"></i>
+									</a>
+									<a class="btn btn-danger btn-sm delete-btn"
+									   href="#"
+									   th:attr="data-target-name=${technician.name}, data-target-id=${technician.id}, data-delete-url=@{/technicians/delete/{id}(id=${technician.id})}"
+									   title="Excluir">
+										<i class="fas fa-trash-alt"></i>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div id="bottom" class="row" th:if="${technicians.totalPages > 0}">
+				<div class="col-md-12">
+					<ul class="pagination">
+						<li th:classappend="${technicians.first} ? disabled">
+							<a th:href="@{/technicians(search=${search}, page=0, size=${technicians.size})}">
+								<i class="fas fa-angle-double-left"></i>
 							</a>
-							
-							<a class="btn btn-danger"
-							   th:href="@{/technicians/delete/{id}(id=${technician.id})}">
-								Excluir
-							</a>			
-						</td>
-					</tr>
-				</tbody>
-			</table>
+						</li>
+						<li th:classappend="${technicians.first} ? disabled">
+							<a th:href="@{/technicians(search=${search}, page=${technicians.number - 1}, size=${technicians.size})}">
+								<i class="fas fa-angle-left"></i>
+							</a>
+						</li>
+						<li th:each="i : ${#numbers.sequence(0, technicians.totalPages - 1)}"
+						    th:classappend="${i == technicians.number} ? active">
+							<a th:href="@{/technicians(search=${search}, page=${i}, size=${technicians.size})}"
+							   th:text="${i + 1}">1</a>
+						</li>
+						<li th:classappend="${technicians.last} ? disabled">
+							<a th:href="@{/technicians(search=${search}, page=${technicians.number + 1}, size=${technicians.size})}">
+								<i class="fas fa-angle-right"></i>
+							</a>
+						</li>
+						<li th:classappend="${technicians.last} ? disabled">
+							<a th:href="@{/technicians(search=${search}, page=${technicians.totalPages - 1}, size=${technicians.size})}">
+								<i class="fas fa-angle-double-right"></i>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
 		</div>
+		<script>
+			$(document).ready(function() {
+				$(".delete-btn").click(function(e) {
+					e.preventDefault();
+					var name = $(this).data("target-name");
+					var url = $(this).data("delete-url");
+					$("#deleteTarget").text(name);
+					$("#deleteForm").attr("action", url);
+					$("#deleteModal").modal("show");
+				});
+			});
+		</script>
+		<script th:if="${blocked}" th:inline="javascript">
+			$(document).ready(function() {
+				$("#blockMessage").text([[${blockMessage}]]);
+				$("#blockModal").modal("show");
+			});
+		</script>
 	</body>
 </html>

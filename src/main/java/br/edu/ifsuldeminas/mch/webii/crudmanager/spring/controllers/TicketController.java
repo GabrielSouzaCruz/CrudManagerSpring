@@ -1,9 +1,11 @@
 package br.edu.ifsuldeminas.mch.webii.crudmanager.spring.controllers;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -11,10 +13,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Technician;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Ticket;
-import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.User;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TechnicianRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TicketRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.UserRepository;
@@ -33,9 +35,17 @@ public class TicketController {
     private UserRepository userRepository;
 
     @GetMapping("/tickets")
-    public String listTickets(Model model) {
-        List<Ticket> tickets = ticketRepository.findAll();
-        model.addAttribute("tickets", tickets);
+    public String listTickets(@RequestParam(name = "search", defaultValue = "") String search,
+                              @PageableDefault(size = 5, sort = "id") Pageable pageable,
+                              Model model) {
+        Page<Ticket> page;
+        if (search.isEmpty()) {
+            page = ticketRepository.findAll(pageable);
+        } else {
+            page = ticketRepository.search(search, pageable);
+        }
+        model.addAttribute("tickets", page);
+        model.addAttribute("search", search);
         return "tickets";
     }
 
@@ -47,13 +57,19 @@ public class TicketController {
     }
 
     @PostMapping("/tickets/save")
-    public String ticketSave(@ModelAttribute("ticket") @Valid Ticket ticket, BindingResult errors, Model model) {
+    public String ticketSave(@ModelAttribute("ticket") @Valid Ticket ticket,
+                              BindingResult errors,
+                              Model model,
+                              RedirectAttributes redirect) {
         if (errors.hasErrors()) {
             model.addAttribute("technicians", technicianRepository.findAll());
             model.addAttribute("users", userRepository.findAll());
             return "ticket_form";
         }
+        boolean isNew = (ticket.getId() == null);
         ticketRepository.save(ticket);
+        redirect.addFlashAttribute("message", isNew ? "Chamado aberto com sucesso." : "Chamado alterado com sucesso.");
+        redirect.addFlashAttribute("alertType", "success");
         return "redirect:/tickets";
     }
 
@@ -71,10 +87,16 @@ public class TicketController {
     }
 
     @GetMapping("/tickets/delete/{id}")
-    public String ticketDelete(@PathVariable("id") Integer id) {
+    public String ticketDelete(@PathVariable("id") Integer id,
+                                RedirectAttributes redirect) {
         Optional<Ticket> ticketOpt = ticketRepository.findById(id);
         if (ticketOpt.isPresent()) {
             ticketRepository.delete(ticketOpt.get());
+            redirect.addFlashAttribute("message", "Chamado excluído com sucesso.");
+            redirect.addFlashAttribute("alertType", "success");
+        } else {
+            redirect.addFlashAttribute("message", "Chamado não encontrado.");
+            redirect.addFlashAttribute("alertType", "danger");
         }
         return "redirect:/tickets";
     }

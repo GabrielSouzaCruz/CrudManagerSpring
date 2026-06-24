@@ -6,10 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @Entity(name = "enderecos")
 public class Address {
@@ -22,7 +19,7 @@ public class Address {
 	private String place;
 	
 	@NotBlank(message = "O número não pode ser vazio.")
-	@Length(max = 15, message = "Núnero precisa ser menor que 15 dígitos.")
+	@Length(max = 15, message = "Número precisa ser menor que 15 dígitos.")
 	private String number;
 	
 	@NotBlank(message = "CEP não pode ser vazio.")

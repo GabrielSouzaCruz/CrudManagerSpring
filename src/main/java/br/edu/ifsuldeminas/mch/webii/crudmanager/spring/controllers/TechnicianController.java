@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -11,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Technician;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Ticket;
@@ -28,9 +33,17 @@ public class TechnicianController {
     private TicketRepository ticketRepository;
 
     @GetMapping("/technicians")
-    public String listTechnicians(Model model) {
-        List<Technician> technicians = technicianRepository.findAll();
-        model.addAttribute("technicians", technicians);
+    public String listTechnicians(@RequestParam(name = "search", defaultValue = "") String search,
+                                  @PageableDefault(size = 5, sort = "name") Pageable pageable,
+                                  Model model) {
+        Page<Technician> page;
+        if (search.isEmpty()) {
+            page = technicianRepository.findAll(pageable);
+        } else {
+            page = technicianRepository.search(search, pageable);
+        }
+        model.addAttribute("technicians", page);
+        model.addAttribute("search", search);
         return "technicians";
     }
 
@@ -40,11 +53,16 @@ public class TechnicianController {
     }
 
     @PostMapping("/technicians/save")
-    public String technicianSave(@ModelAttribute("technician") @Valid Technician technician, BindingResult errors) {
+    public String technicianSave(@ModelAttribute("technician") @Valid Technician technician,
+                                  BindingResult errors,
+                                  RedirectAttributes redirect) {
         if (errors.hasErrors()) {
             return "technician_form";
         }
+        boolean isNew = (technician.getId() == null);
         technicianRepository.save(technician);
+        redirect.addFlashAttribute("message", isNew ? "Técnico cadastrado com sucesso." : "Técnico alterado com sucesso.");
+        redirect.addFlashAttribute("alertType", "success");
         return "redirect:/technicians";
     }
 
@@ -60,20 +78,28 @@ public class TechnicianController {
     }
 
     @GetMapping("/technicians/delete/{id}")
-    public String technicianDelete(@PathVariable("id") Integer id) {
+    public String technicianDelete(@PathVariable("id") Integer id,
+                                    RedirectAttributes redirect) {
         Optional<Technician> techOpt = technicianRepository.findById(id);
         if (techOpt.isPresent()) {
             Technician tech = techOpt.get();
             
-            // Cascade delete tickets for this technician to prevent DB constraint errors
-            List<Ticket> tickets = ticketRepository.findAll();
-            for (Ticket ticket : tickets) {
-                if (ticket.getTechnician() != null && ticket.getTechnician().getId().equals(id)) {
-                    ticketRepository.delete(ticket);
-                }
+            List<Ticket> tickets = ticketRepository.findByTechnicianId(id);
+            boolean hasOpen = tickets.stream().anyMatch(t -> !"Resolvido".equals(t.getStatus()));
+            if (hasOpen) {
+                redirect.addFlashAttribute("blocked", true);
+                redirect.addFlashAttribute("blockMessage", "Não é possível excluir \"" + tech.getName() + "\" pois existem chamados em aberto para este técnico. Exclua ou resolva os chamados antes.");
+                return "redirect:/technicians";
             }
             
+            ticketRepository.deleteAll(tickets);
+            
             technicianRepository.delete(tech);
+            redirect.addFlashAttribute("message", "Técnico excluído com sucesso.");
+            redirect.addFlashAttribute("alertType", "success");
+        } else {
+            redirect.addFlashAttribute("message", "Técnico não encontrado.");
+            redirect.addFlashAttribute("alertType", "danger");
         }
         return "redirect:/technicians";
     }

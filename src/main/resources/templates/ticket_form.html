@@ -83,10 +83,14 @@
 				</option>
 			</select>
 			
-			<button type="submit" class="btn btn-info col-2">Salvar</button>
+			<button type="submit" class="btn btn-info col-2">
+				<i class="fas fa-save"></i> Salvar
+			</button>
 		</form>
 		<hr>
-		<a th:href="@{/tickets}">Chamados</a>
+		<a class="btn btn-secondary" th:href="@{/tickets}">
+			<i class="fas fa-arrow-left"></i> Chamados
+		</a>
 	</div>
 </body>
 </html>

@@ -24,6 +24,10 @@ public class InitializeDataBase implements CommandLineRunner {
 	
 	@Override
 	public void run(String... args) throws Exception {
+		if (userRepository.count() > 0) {
+			return;
+		}
+		
 		Address aEmerson = new Address();
 		aEmerson.setPlace("Rua emerson");
 		aEmerson.setNumber("10");
