@@ -17,25 +17,32 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Address;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Technician;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Ticket;
+import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.AdrressRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TechnicianRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TicketRepository;
 import jakarta.validation.Valid;
 
-@Controller
+@Controller // Marca a classe como um controller do Spring MVC
 public class TechnicianController {
 
-    @Autowired
+    @Autowired // Injeta automaticamente o repositório
     private TechnicianRepository technicianRepository;
 
     @Autowired
     private TicketRepository ticketRepository;
 
-    @GetMapping("/technicians")
-    public String listTechnicians(@RequestParam(name = "search", defaultValue = "") String search,
-                                  @PageableDefault(size = 5, sort = "name") Pageable pageable,
-                                  Model model) {
+    @Autowired
+    private AdrressRepository addressRepository;
+
+    @GetMapping("/technicians") // Lista todos os técnicos com busca e paginação
+    public String listTechnicians(
+            @RequestParam(name = "search", defaultValue = "") String search,
+            @PageableDefault(size = 5, sort = "name") Pageable pageable,
+            Model model) {
+
         Page<Technician> page;
         if (search.isEmpty()) {
             page = technicianRepository.findAll(pageable);
@@ -47,27 +54,35 @@ public class TechnicianController {
         return "technicians";
     }
 
-    @GetMapping("/technicians/form")
+    @GetMapping("/technicians/form") // Abre formulário para cadastrar novo técnico
     public String technicianForm(@ModelAttribute("technician") Technician technician) {
         return "technician_form";
     }
 
-    @PostMapping("/technicians/save")
-    public String technicianSave(@ModelAttribute("technician") @Valid Technician technician,
-                                  BindingResult errors,
-                                  RedirectAttributes redirect) {
+    @PostMapping("/technicians/save") // Salva (cria ou atualiza) um técnico
+    public String technicianSave(
+            @ModelAttribute("technician") @Valid Technician technician,
+            BindingResult errors,
+            RedirectAttributes redirect) {
+
         if (errors.hasErrors()) {
             return "technician_form";
         }
         boolean isNew = (technician.getId() == null);
+        addressRepository.save(technician.getAddress());
+        addressRepository.flush();
         technicianRepository.save(technician);
-        redirect.addFlashAttribute("message", isNew ? "Técnico cadastrado com sucesso." : "Técnico alterado com sucesso.");
+        redirect.addFlashAttribute("message",
+                isNew ? "Técnico cadastrado com sucesso." : "Técnico alterado com sucesso.");
         redirect.addFlashAttribute("alertType", "success");
         return "redirect:/technicians";
     }
 
-    @GetMapping("/technicians/{id}")
-    public String technicianUpdate(@PathVariable("id") Integer id, Model model) {
+    @GetMapping("/technicians/{id}") // Carrega dados de um técnico para edição
+    public String technicianUpdate(
+            @PathVariable("id") Integer id,
+            Model model) {
+
         Optional<Technician> techOpt = technicianRepository.findById(id);
         Technician technician = null;
         if (techOpt.isPresent()) {
@@ -77,24 +92,30 @@ public class TechnicianController {
         return "technician_form";
     }
 
-    @GetMapping("/technicians/delete/{id}")
-    public String technicianDelete(@PathVariable("id") Integer id,
-                                    RedirectAttributes redirect) {
+    @GetMapping("/technicians/delete/{id}") // Exclui um técnico (bloqueia se tiver chamados)
+    public String technicianDelete(
+            @PathVariable("id") Integer id,
+            RedirectAttributes redirect) {
+
         Optional<Technician> techOpt = technicianRepository.findById(id);
+
         if (techOpt.isPresent()) {
             Technician tech = techOpt.get();
-            
+
             List<Ticket> tickets = ticketRepository.findByTechnicianId(id);
-            boolean hasOpen = tickets.stream().anyMatch(t -> !"Resolvido".equals(t.getStatus()));
-            if (hasOpen) {
+            if (!tickets.isEmpty()) {
                 redirect.addFlashAttribute("blocked", true);
-                redirect.addFlashAttribute("blockMessage", "Não é possível excluir \"" + tech.getName() + "\" pois existem chamados em aberto para este técnico. Exclua ou resolva os chamados antes.");
-                return "redirect:/technicians";
+                redirect.addFlashAttribute("blockMessage",
+                        "Não é possível excluir \"" + tech.getName()
+                                + "\" pois existem chamados vinculados a este técnico. Exclua os chamados antes.");
+                return "redirect:/tickets";
             }
-            
-            ticketRepository.deleteAll(tickets);
-            
+
+            Address address = tech.getAddress();
             technicianRepository.delete(tech);
+            if (address != null) {
+                addressRepository.delete(address);
+            }
             redirect.addFlashAttribute("message", "Técnico excluído com sucesso.");
             redirect.addFlashAttribute("alertType", "success");
         } else {

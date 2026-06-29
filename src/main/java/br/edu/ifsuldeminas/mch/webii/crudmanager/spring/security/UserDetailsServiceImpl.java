@@ -9,15 +9,15 @@ import org.springframework.stereotype.Service;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.User;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.UserRepository;
 
-@Service
+@Service // Marca como um serviço Spring
 public class UserDetailsServiceImpl implements UserDetailsService {
 
-    @Autowired
+    @Autowired // Injeta o repositório de usuários
     private UserRepository userRepository;
 
-    @Override
+    @Override // Implementa o método da interface UserDetailsService
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email) // Busca usuário pelo email
             .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado: " + email));
 
         return org.springframework.security.core.userdetails.User.builder()

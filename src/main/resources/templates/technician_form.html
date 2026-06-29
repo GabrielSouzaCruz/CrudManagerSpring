@@ -40,6 +40,42 @@
 			       class="form-control mb-4 col-4"
 			       th:field="*{specialty}">
 			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('gender')}"
+			      th:errors="*{gender}">
+			</span>
+			<input type="text" placeholder="Gênero" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{gender}">
+			
+			<input type="text" placeholder="Telefone" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{phone}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('address.place')}"
+			      th:errors="*{address.place}">
+			</span>
+			<input type="text" placeholder="Logradouro" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{address.place}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('address.number')}"
+			      th:errors="*{address.number}">
+			</span>
+			<input type="text" placeholder="Número" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{address.number}">
+			
+			<span class="text-danger"
+			      th:if="${#fields.hasErrors('address.zipCode')}"
+			      th:errors="*{address.zipCode}">
+			</span>
+			<input type="text" placeholder="CEP" 
+			       class="form-control mb-4 col-4"
+			       th:field="*{address.zipCode}">
+			
 			<button type="submit" class="btn btn-info col-2">
 				<i class="fas fa-save"></i> Salvar
 			</button>

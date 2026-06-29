@@ -1,15 +1,15 @@
 package br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.utils;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-
+import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Address;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Technician;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Ticket;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.User;
+import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.AdrressRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TechnicianRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.TicketRepository;
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.UserRepository;
@@ -27,23 +27,46 @@ public class InitializeSupportDatabase {
     @Autowired
     private UserRepository userRepository;
 
-    @EventListener(ApplicationReadyEvent.class)
-    @Transactional
+    @Autowired
+    private AdrressRepository addressRepository;
+
+    @EventListener(ApplicationReadyEvent.class) // Executa quando a aplicação estiver pronta
+    @Transactional // Tudo em uma transação
     public void run() {
         if (technicianRepository.count() > 0) {
             return;
         }
 
+        Address aCarlos = new Address();
+        aCarlos.setPlace("Rua dos Técnicos");
+        aCarlos.setNumber("100");
+        aCarlos.setZipCode("140000");
+        addressRepository.save(aCarlos);
+
+        Address aMariana = new Address();
+        aMariana.setPlace("Avenida das Técnicas");
+        aMariana.setNumber("200");
+        aMariana.setZipCode("141000");
+        addressRepository.save(aMariana);
+
+        addressRepository.flush();
+
         Technician carlos = new Technician();
         carlos.setName("Carlos Roberto");
         carlos.setEmail("carlos@suporte.com");
         carlos.setSpecialty("Redes e Servidores");
+        carlos.setGender("M");
+        carlos.setPhone("11999999999");
+        carlos.setAddress(aCarlos);
         technicianRepository.save(carlos);
 
         Technician mariana = new Technician();
         mariana.setName("Mariana Souza");
         mariana.setEmail("mariana@suporte.com");
         mariana.setSpecialty("Sistemas e Banco de Dados");
+        mariana.setGender("F");
+        mariana.setPhone("11988888888");
+        mariana.setAddress(aMariana);
         technicianRepository.save(mariana);
 
         technicianRepository.flush();

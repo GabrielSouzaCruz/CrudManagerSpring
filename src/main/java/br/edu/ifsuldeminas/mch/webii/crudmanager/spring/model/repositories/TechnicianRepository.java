@@ -12,7 +12,7 @@ import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.entities.Technicia
 @Repository
 public interface TechnicianRepository extends JpaRepository<Technician, Integer> {
 
-	@Query("SELECT t FROM Technician t WHERE LOWER(t.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(t.email) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(t.specialty) LIKE LOWER(CONCAT('%', :search, '%'))")
+	@Query("SELECT t FROM Technician t WHERE LOWER(t.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(t.email) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(t.specialty) LIKE LOWER(CONCAT('%', :search, '%'))") // Busca por nome, email ou especialidade
 	Page<Technician> search(@Param("search") String search, Pageable pageable);
-	
+
 }

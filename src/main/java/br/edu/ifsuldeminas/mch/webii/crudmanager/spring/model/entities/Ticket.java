@@ -29,11 +29,11 @@ public class Ticket {
     @NotBlank(message = "A urgência do chamado não pode ser vazia.")
     private String urgency;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false) // Muitos chamados para um técnico
     @NotNull(message = "Por favor, selecione um técnico responsável.")
     private Technician technician;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false) // Muitos chamados para um usuário
     @NotNull(message = "Por favor, selecione o usuário que abriu o chamado.")
     private User user;
 
@@ -47,59 +47,18 @@ public class Ticket {
         this.urgency = "";
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getUrgency() {
-        return urgency;
-    }
-
-    public void setUrgency(String urgency) {
-        this.urgency = urgency;
-    }
-
-    public Technician getTechnician() {
-        return technician;
-    }
-
-    public void setTechnician(Technician technician) {
-        this.technician = technician;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getUrgency() { return urgency; }
+    public void setUrgency(String urgency) { this.urgency = urgency; }
+    public Technician getTechnician() { return technician; }
+    public void setTechnician(Technician technician) { this.technician = technician; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

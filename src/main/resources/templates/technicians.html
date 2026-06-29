@@ -41,6 +41,9 @@
 								<th>Nome</th>
 								<th>Email</th>
 								<th>Especialidade</th>
+								<th>Gênero</th>
+								<th>Telefone</th>
+								<th>Endereço</th>
 								<th>Ações</th>
 							</tr>
 						</thead>
@@ -49,6 +52,9 @@
 								<td th:text="${technician.name}"></td>
 								<td th:text="${technician.email}"></td>
 								<td th:text="${technician.specialty}"></td>
+								<td th:text="${technician.gender}"></td>
+								<td th:text="${technician.phone}"></td>
+								<td th:text="${technician.address.place} + ', ' + ${technician.address.number}"></td>
 								<td class="actions">
 									<a class="btn btn-info btn-sm"
 									   th:href="@{/technicians/{id}(id=${technician.id})}"

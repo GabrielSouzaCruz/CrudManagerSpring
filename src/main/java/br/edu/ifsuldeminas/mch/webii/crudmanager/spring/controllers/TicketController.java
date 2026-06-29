@@ -22,10 +22,10 @@ import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.Ticke
 import br.edu.ifsuldeminas.mch.webii.crudmanager.spring.model.repositories.UserRepository;
 import jakarta.validation.Valid;
 
-@Controller
+@Controller // Marca a classe como um controller do Spring MVC
 public class TicketController {
 
-    @Autowired
+    @Autowired // Injeta automaticamente o repositório
     private TicketRepository ticketRepository;
 
     @Autowired
@@ -34,13 +34,15 @@ public class TicketController {
     @Autowired
     private UserRepository userRepository;
 
-    @GetMapping("/tickets")
-    public String listTickets(@RequestParam(name = "search", defaultValue = "") String search,
-                              @PageableDefault(size = 5, sort = "id") Pageable pageable,
-                              Model model) {
+    @GetMapping("/tickets") // Lista todos os chamados com busca e paginação
+    public String listTickets(
+            @RequestParam(name = "search", defaultValue = "") String search,
+            @PageableDefault(size = 5) Pageable pageable,
+            Model model) {
+
         Page<Ticket> page;
         if (search.isEmpty()) {
-            page = ticketRepository.findAll(pageable);
+            page = ticketRepository.findAllOrderedByUrgency(pageable);
         } else {
             page = ticketRepository.search(search, pageable);
         }
@@ -49,18 +51,22 @@ public class TicketController {
         return "tickets";
     }
 
-    @GetMapping("/tickets/form")
-    public String ticketForm(@ModelAttribute("ticket") Ticket ticket, Model model) {
+    @GetMapping("/tickets/form") // Abre formulário para cadastrar novo chamado
+    public String ticketForm(
+            @ModelAttribute("ticket") Ticket ticket,
+            Model model) {
         model.addAttribute("technicians", technicianRepository.findAll());
         model.addAttribute("users", userRepository.findAll());
         return "ticket_form";
     }
 
-    @PostMapping("/tickets/save")
-    public String ticketSave(@ModelAttribute("ticket") @Valid Ticket ticket,
-                              BindingResult errors,
-                              Model model,
-                              RedirectAttributes redirect) {
+    @PostMapping("/tickets/save") // Salva (cria ou atualiza) um chamado
+    public String ticketSave(
+            @ModelAttribute("ticket") @Valid Ticket ticket,
+            BindingResult errors,
+            Model model,
+            RedirectAttributes redirect) {
+
         if (errors.hasErrors()) {
             model.addAttribute("technicians", technicianRepository.findAll());
             model.addAttribute("users", userRepository.findAll());
@@ -68,13 +74,17 @@ public class TicketController {
         }
         boolean isNew = (ticket.getId() == null);
         ticketRepository.save(ticket);
-        redirect.addFlashAttribute("message", isNew ? "Chamado aberto com sucesso." : "Chamado alterado com sucesso.");
+        redirect.addFlashAttribute("message",
+                isNew ? "Chamado aberto com sucesso." : "Chamado alterado com sucesso.");
         redirect.addFlashAttribute("alertType", "success");
         return "redirect:/tickets";
     }
 
-    @GetMapping("/tickets/{id}")
-    public String ticketUpdate(@PathVariable("id") Integer id, Model model) {
+    @GetMapping("/tickets/{id}") // Carrega dados de um chamado para edição
+    public String ticketUpdate(
+            @PathVariable("id") Integer id,
+            Model model) {
+
         Optional<Ticket> ticketOpt = ticketRepository.findById(id);
         Ticket ticket = null;
         if (ticketOpt.isPresent()) {
@@ -86,9 +96,11 @@ public class TicketController {
         return "ticket_form";
     }
 
-    @GetMapping("/tickets/delete/{id}")
-    public String ticketDelete(@PathVariable("id") Integer id,
-                                RedirectAttributes redirect) {
+    @GetMapping("/tickets/delete/{id}") // Exclui um chamado
+    public String ticketDelete(
+            @PathVariable("id") Integer id,
+            RedirectAttributes redirect) {
+
         Optional<Ticket> ticketOpt = ticketRepository.findById(id);
         if (ticketOpt.isPresent()) {
             ticketRepository.delete(ticketOpt.get());
